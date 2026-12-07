@@ -13,6 +13,19 @@ caps ✎   ⟳   ⇧   R   U   W   Z   "  ;:  &%  <>
   ▾  ⌨   ←   →   ↑   ↓   `   @   #   ^   |   _   ⚙
 ```
 
+That full layout is used in landscape. In portrait, 13 columns make the keys too
+small, so a compact layout keeps every letter in the same place but moves the
+number pad and less common symbols to a `123` layer (9.5 keys wide):
+
+```
+ 123  B   K   D   G   .   ,   ?   !          abc  {}   ~   `   7   8   9   $   ^
+    ⇥   C   A   N   I   M   Q   ⌫  ;:           ⇥  []   \   4   5   6   #   ⌫   |
+ ()   F   L   E  [␣]  S   Y   X   ⏎          ()  <>  &%   _   1   2   3   ⏎   @
+    []  J   H   T   O   P   V   '  +-          '"  ;:   =  +-   0  */   .   ,   ?
+caps  ✎   ⟳   ⇧   R   U   W   Z   "           ▾   ⌨   ←   →  [␣]  ⟳   !   ↑   ↓
+    ▾   ⌨   ←   →   ↑   ↓   @   #   ⚙
+```
+
 ATOMIK places frequent letter pairs next to each other, so common words like
 *the*, *and*, *in*, *is* and *to* are chains of touching keys.
 
