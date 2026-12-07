@@ -2,9 +2,11 @@ package io.github.atomik.keyboard
 
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
@@ -25,7 +27,11 @@ import io.github.atomik.keyboard.ui.SuggestionStripView
 class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
 
     /** The last word entered by a stroke, kept so a suggestion tap or backspace can replace it. */
-    private class StrokeCommit(var word: String, val alternatives: List<String>, val caseMode: ShiftState)
+    private class StrokeCommit(
+        var word: String,
+        val alternatives: List<String>,
+        val addedSpace: Boolean,
+    )
 
     private lateinit var prefs: Prefs
     private var keyboardView: HexKeyboardView? = null
@@ -53,6 +59,10 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         val kv = HexKeyboardView(this).also { it.listener = this }
         root.addView(s, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(42)))
         root.addView(kv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            v.setPadding(0, 0, 0, navigationBarHeight(insets))
+            insets
+        }
         strip = s
         keyboardView = kv
         return root
@@ -198,7 +208,7 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         } else {
             val stroke = lastStroke
             if (allowWordDelete && stroke != null && strokeStillBeforeCursor(ic)) {
-                ic.deleteSurroundingText(stroke.word.length, 0)
+                ic.deleteSurroundingText(stroke.word.length + if (stroke.addedSpace) 1 else 0, 0)
                 setStrip(emptyList())
             } else {
                 sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
@@ -309,7 +319,7 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         if (needSpace) ic.commitText(" ", 1)
         ic.commitText(cased[0], 1)
         ic.endBatchEdit()
-        lastStroke = StrokeCommit(cased[0], cased, caseMode)
+        lastStroke = StrokeCommit(cased[0], cased, needSpace)
         learn(words[0])
         setStrip(cased, 0)
         if (shift == ShiftState.SHIFT) setShift(ShiftState.OFF)
@@ -403,6 +413,14 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    @Suppress("DEPRECATION")
+    private fun navigationBarHeight(insets: WindowInsets): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+        } else {
+            insets.systemWindowInsetBottom
+        }
 
     companion object {
         private const val NO_SPACE_AFTER = "([{\"'¿¡/@#-_\n\t"

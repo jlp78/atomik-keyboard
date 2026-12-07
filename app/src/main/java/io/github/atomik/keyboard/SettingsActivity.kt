@@ -2,11 +2,13 @@ package io.github.atomik.keyboard
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
@@ -75,7 +77,19 @@ class SettingsActivity : Activity() {
             setPadding(0, pad, 0, 0)
         })
 
-        setContentView(ScrollView(this).apply { addView(col) })
+        val scroll = ScrollView(this).apply { addView(col) }
+        scroll.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                    .let { intArrayOf(it.left, it.top, it.right, it.bottom) }
+            } else {
+                @Suppress("DEPRECATION")
+                intArrayOf(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            v.setPadding(bars[0], bars[1], bars[2], bars[3])
+            insets
+        }
+        setContentView(scroll)
     }
 
     private fun button(text: Int, onClick: () -> Unit) = Button(this).apply {
