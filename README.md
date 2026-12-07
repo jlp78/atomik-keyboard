@@ -76,6 +76,12 @@ and reports top-1/top-4 accuracy on simulated strokes.
 The dictionary (`app/src/main/assets/en_words.tsv`) is regenerated with
 `tools/build_dictionary.py`.
 
+## License
+
+The code is licensed under the [Apache License 2.0](LICENSE). The bundled word
+list (`app/src/main/assets/en_words.tsv`) is derived from FrequencyWords and
+remains under CC-BY-SA-4.0.
+
 ## Credits
 
 - ATOMIK layout: Shumin Zhai, Michael Hunter and Barton A. Smith, IBM Almaden
