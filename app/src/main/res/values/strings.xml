@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ATOMIK Keyboard</string>
+    <string name="ime_name">ATOMIK</string>
+    <string name="subtype_en_us">English (US)</string>
+    <string name="stroke_on">Stroke decoding on</string>
+    <string name="stroke_off">Stroke decoding off: strokes type every letter they cross</string>
+    <string name="settings_intro">A hexagonal ATOMIK keyboard modeled on myKbd for Palm. Tap letters, or slide through them to type a whole word in one stroke. Turns, pauses and the ends of your stroke tell the decoder which letters you meant.</string>
+    <string name="enable_keyboard">1. Enable ATOMIK in system settings</string>
+    <string name="choose_keyboard">2. Switch to the ATOMIK keyboard</string>
+    <string name="pref_stroke">Decode strokes into words (✎ key)</string>
+    <string name="pref_suggestions">Show suggestions while tapping</string>
+    <string name="pref_learn">Learn the words I use</string>
+    <string name="pref_double_space">Double space types a period</string>
+    <string name="pref_trail">Show stroke trail</string>
+    <string name="pref_haptics">Vibrate on key press</string>
+    <string name="pref_height">Keyboard height</string>
+    <string name="clear_learned">Forget learned words</string>
+    <string name="cleared">Learned words cleared</string>
+    <string name="try_it">Try the keyboard here</string>
+    <string name="credits">ATOMIK layout: Zhai, Hunter and Smith, IBM Almaden Research Center. Word list derived from hermitdave/FrequencyWords (OpenSubtitles 2018), CC-BY-SA-4.0.</string>
+</resources>

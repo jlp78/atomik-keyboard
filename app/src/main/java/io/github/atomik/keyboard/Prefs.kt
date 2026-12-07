@@ -1,0 +1,36 @@
+package io.github.atomik.keyboard
+
+import android.content.Context
+
+class Prefs(context: Context) {
+    private val sp = context.getSharedPreferences("atomik", Context.MODE_PRIVATE)
+
+    var strokeEnabled: Boolean
+        get() = sp.getBoolean("stroke_enabled", true)
+        set(v) = sp.edit().putBoolean("stroke_enabled", v).apply()
+
+    var suggestions: Boolean
+        get() = sp.getBoolean("suggestions", true)
+        set(v) = sp.edit().putBoolean("suggestions", v).apply()
+
+    var haptics: Boolean
+        get() = sp.getBoolean("haptics", true)
+        set(v) = sp.edit().putBoolean("haptics", v).apply()
+
+    var showTrail: Boolean
+        get() = sp.getBoolean("show_trail", true)
+        set(v) = sp.edit().putBoolean("show_trail", v).apply()
+
+    var doubleSpacePeriod: Boolean
+        get() = sp.getBoolean("double_space_period", true)
+        set(v) = sp.edit().putBoolean("double_space_period", v).apply()
+
+    var learnWords: Boolean
+        get() = sp.getBoolean("learn_words", true)
+        set(v) = sp.edit().putBoolean("learn_words", v).apply()
+
+    /** Keyboard height as a fraction of its natural (width-derived) height. */
+    var heightScale: Float
+        get() = sp.getFloat("height_scale", 0.9f)
+        set(v) = sp.edit().putFloat("height_scale", v).apply()
+}
