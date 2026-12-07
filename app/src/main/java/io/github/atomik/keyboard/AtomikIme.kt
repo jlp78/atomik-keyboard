@@ -1,6 +1,8 @@
 package io.github.atomik.keyboard
 
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.text.InputType
@@ -19,6 +21,8 @@ import io.github.atomik.keyboard.gesture.StrokeAnalyzer
 import io.github.atomik.keyboard.layout.Key
 import io.github.atomik.keyboard.layout.KeyAction
 import io.github.atomik.keyboard.layout.KeyKind
+import io.github.atomik.keyboard.layout.KeyboardLayout
+import io.github.atomik.keyboard.layout.Layouts
 import io.github.atomik.keyboard.text.CharCycle
 import io.github.atomik.keyboard.ui.HexKeyboardView
 import io.github.atomik.keyboard.ui.ShiftState
@@ -43,20 +47,52 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
     private var lastWasSpace = false
     private var plainField = false
     private var noLearning = false
+    private var symbols = false
 
     private var decoder: StrokeDecoder? = null
     private var decoderDict: Dictionary? = null
+    private var decoderLayout: KeyboardLayout? = null
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> applyViewPrefs() }
 
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        prefs.registerListener(prefsListener)
         DictionaryRepo.ensureLoaded(this)
+    }
+
+    override fun onDestroy() {
+        prefs.unregisterListener(prefsListener)
+        super.onDestroy()
+    }
+
+    /** Portrait uses the compact letters/symbols layers; landscape has room for the full myKbd layout. */
+    private fun applyLayout() {
+        val kv = keyboardView ?: return
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        kv.measureLayout = if (landscape) Layouts.MYKBD_ATOMIK else Layouts.COMPACT_LETTERS
+        kv.layout = when {
+            landscape -> Layouts.MYKBD_ATOMIK
+            symbols -> Layouts.COMPACT_SYMBOLS
+            else -> Layouts.COMPACT_LETTERS
+        }
+    }
+
+    private fun applyViewPrefs() {
+        keyboardView?.apply {
+            strokeEnabled = prefs.strokeEnabled
+            heightScale = prefs.heightScale
+            haptics = prefs.haptics
+            showTrail = prefs.showTrail
+        }
     }
 
     override fun onCreateInputView(): View {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val s = SuggestionStripView(this).also { it.onPick = ::onSuggestionPicked }
         val kv = HexKeyboardView(this).also { it.listener = this }
+        keyboardView = kv
+        applyLayout()
         root.addView(s, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(42)))
         root.addView(kv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -64,7 +100,7 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
             insets
         }
         strip = s
-        keyboardView = kv
+        applyViewPrefs()
         return root
     }
 
@@ -83,12 +119,10 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         lastStroke = null
         lastWasSpace = false
         if (shift != ShiftState.CAPS) shift = ShiftState.OFF
-        keyboardView?.apply {
-            strokeEnabled = prefs.strokeEnabled
-            heightScale = prefs.heightScale
-            haptics = prefs.haptics
-            showTrail = prefs.showTrail
-        }
+        symbols = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE ||
+            cls == InputType.TYPE_CLASS_DATETIME
+        applyLayout()
+        applyViewPrefs()
         setStrip(emptyList())
         updateAutoShift()
     }
@@ -134,6 +168,10 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
             KeyAction.ToggleStroke -> toggleStroke()
             KeyAction.SwitchIme -> switchIme()
             KeyAction.HideKeyboard -> requestHideSelf(0)
+            KeyAction.ToggleSymbols -> {
+                symbols = !symbols
+                applyLayout()
+            }
             KeyAction.Settings -> startActivity(
                 Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
@@ -269,7 +307,6 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
 
     private fun toggleStroke() {
         prefs.strokeEnabled = !prefs.strokeEnabled
-        keyboardView?.strokeEnabled = prefs.strokeEnabled
         val msg = if (prefs.strokeEnabled) R.string.stroke_on else R.string.stroke_off
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
@@ -292,9 +329,10 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         }
         val ic = currentInputConnection ?: return
         val layout = keyboardView?.layout ?: return
-        val dec = decoder?.takeIf { decoderDict === dict } ?: StrokeDecoder(layout, dict).also {
+        val dec = decoder?.takeIf { decoderDict === dict && decoderLayout === layout } ?: StrokeDecoder(layout, dict).also {
             decoder = it
             decoderDict = dict
+            decoderLayout = layout
         }
         val features = StrokeAnalyzer.analyze(points)
         val words = dec.decode(features, SuggestionStripView.MAX_ITEMS).map { it.word }.toMutableList()

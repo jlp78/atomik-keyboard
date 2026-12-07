@@ -73,6 +73,16 @@ class DecoderTest {
     }
 
     @Test
+    fun decodesOnCompactLayout() {
+        val compact = Layouts.COMPACT_LETTERS
+        val decoder = StrokeDecoder(compact, dict)
+        val sim = StrokeSimulator(compact, seed = 5)
+        val sample = words.filter(::strokeable).take(300)
+        val hits = sample.count { w -> decoder.decode(StrokeAnalyzer.analyze(sim.stroke(w)), 4).any { it.word == w } }
+        assertTrue("top4 $hits/${sample.size}", hits >= sample.size * 0.95)
+    }
+
+    @Test
     fun decodesTheOnFullyConnectedPath() {
         val decoder = StrokeDecoder(layout, dict)
         val sim = StrokeSimulator(layout, seed = 7)

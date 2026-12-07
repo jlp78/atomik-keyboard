@@ -17,6 +17,7 @@ sealed interface KeyAction {
     data object SwitchIme : KeyAction
     data object HideKeyboard : KeyAction
     data object Settings : KeyAction
+    data object ToggleSymbols : KeyAction
     data class Arrow(val direction: Direction) : KeyAction
 
     enum class Direction { LEFT, RIGHT, UP, DOWN }

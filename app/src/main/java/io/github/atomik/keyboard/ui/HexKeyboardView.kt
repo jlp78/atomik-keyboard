@@ -42,10 +42,21 @@ class HexKeyboardView(context: Context) : View(context) {
 
     var layout: KeyboardLayout = Layouts.MYKBD_ATOMIK
         set(v) {
+            if (field === v) return
             field = v
+            resetTouch()
             requestLayout()
             rebuildPaths()
             invalidate()
+        }
+
+    /**
+     * Layout whose proportions set the view height, so switching between layers of
+     * different row counts doesn't resize the keyboard. Defaults to [layout].
+     */
+    var measureLayout: KeyboardLayout? = null
+        set(v) {
+            if (field !== v) { field = v; requestLayout() }
         }
 
     var shiftState = ShiftState.OFF
@@ -111,19 +122,20 @@ class HexKeyboardView(context: Context) : View(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
-        val natural = w * layout.height / layout.width * heightScale
+        val m = measureLayout ?: layout
+        val natural = w * m.height / m.width * heightScale
         val maxH = resources.displayMetrics.heightPixels * 0.5f
         setMeasuredDimension(w, min(natural, maxH).toInt())
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        sx = w / layout.width
-        sy = h / layout.height
         rebuildPaths()
     }
 
     private fun rebuildPaths() {
-        if (width == 0) return
+        if (width == 0 || height == 0) return
+        sx = width / layout.width
+        sy = height / layout.height
         keyPaths.clear()
         val inset = 0.95f
         for (k in layout.keys) {

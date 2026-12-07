@@ -41,6 +41,11 @@ class SettingsActivity : Activity() {
             (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
         })
 
+        col.addView(EditText(this).apply {
+            setHint(R.string.try_it)
+            minLines = 2
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = pad })
+
         col.addView(switch(R.string.pref_stroke, prefs.strokeEnabled) { prefs.strokeEnabled = it })
         col.addView(switch(R.string.pref_suggestions, prefs.suggestions) { prefs.suggestions = it })
         col.addView(switch(R.string.pref_learn, prefs.learnWords) { prefs.learnWords = it })
@@ -65,11 +70,6 @@ class SettingsActivity : Activity() {
             DictionaryRepo.clearLearned(this)
             Toast.makeText(this, R.string.cleared, Toast.LENGTH_SHORT).show()
         })
-
-        col.addView(EditText(this).apply {
-            setHint(R.string.try_it)
-            minLines = 3
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = pad })
 
         col.addView(TextView(this).apply {
             setText(R.string.credits)

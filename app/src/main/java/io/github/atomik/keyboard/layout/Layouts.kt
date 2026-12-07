@@ -22,6 +22,35 @@ object Layouts {
         )
     }
 
+    /**
+     * Portrait layout: the myKbd letter block with every letter at the same position,
+     * but without the number pad and the less common symbols (they live on [COMPACT_SYMBOLS]).
+     * 9.5 keys wide instead of 13.
+     */
+    val COMPACT_LETTERS: KeyboardLayout by lazy {
+        build(
+            "ATOMIK compact",
+            0.0f to listOf("123", "B", "K", "D", "G", ".", ",", "?", "!"),
+            0.5f to listOf("⇥", "C", "A", "N", "I", "M", "Q", "⌫", "; :"),
+            0.0f to listOf("( )", "F", "L", "E", "␣", "S", "Y", "X", "⏎"),
+            0.5f to listOf("[ ]", "J", "H", "T", "O", "P", "V", "'", "+ -"),
+            0.0f to listOf("⇪", "✎", "⟳", "⇧", "R", "U", "W", "Z", "\""),
+            0.5f to listOf("①", "⌨", "←", "→", "↑", "↓", "@", "#", "②"),
+        )
+    }
+
+    /** Portrait symbols layer, laid out on the same grid with the myKbd number pad in the middle. */
+    val COMPACT_SYMBOLS: KeyboardLayout by lazy {
+        build(
+            "ATOMIK symbols",
+            0.0f to listOf("abc", "{ }", "~", "`", "7", "8", "9", "$", "^"),
+            0.5f to listOf("⇥", "[ ]", "\\", "4", "5", "6", "#", "⌫", "|"),
+            0.0f to listOf("( )", "< >", "& %", "_", "1", "2", "3", "⏎", "@"),
+            0.5f to listOf("' \"", "; :", "=", "+ -", "0", "* /", ".", ",", "?"),
+            0.0f to listOf("①", "⌨", "←", "→", "␣", "⟳", "!", "↑", "↓"),
+        )
+    }
+
     private data class Spec(val label: String, val action: KeyAction, val kind: KeyKind)
 
     private val FUNCTION_TOKENS: Map<String, Spec> = mapOf(
@@ -36,6 +65,8 @@ object Layouts {
         "⌨" to Spec("⌨", KeyAction.SwitchIme, KeyKind.NAV),
         "①" to Spec("▾", KeyAction.HideKeyboard, KeyKind.SYSTEM),
         "②" to Spec("⚙", KeyAction.Settings, KeyKind.SYSTEM),
+        "123" to Spec("123", KeyAction.ToggleSymbols, KeyKind.FUNCTION),
+        "abc" to Spec("abc", KeyAction.ToggleSymbols, KeyKind.FUNCTION),
         "←" to Spec("←", KeyAction.Arrow(Direction.LEFT), KeyKind.NAV),
         "→" to Spec("→", KeyAction.Arrow(Direction.RIGHT), KeyKind.NAV),
         "↑" to Spec("↑", KeyAction.Arrow(Direction.UP), KeyKind.NAV),

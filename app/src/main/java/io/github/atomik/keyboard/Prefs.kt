@@ -1,9 +1,17 @@
 package io.github.atomik.keyboard
 
 import android.content.Context
+import android.content.SharedPreferences
 
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("atomik", Context.MODE_PRIVATE)
+
+    /** SharedPreferences holds listeners weakly; the caller must keep a reference. */
+    fun registerListener(l: SharedPreferences.OnSharedPreferenceChangeListener) =
+        sp.registerOnSharedPreferenceChangeListener(l)
+
+    fun unregisterListener(l: SharedPreferences.OnSharedPreferenceChangeListener) =
+        sp.unregisterOnSharedPreferenceChangeListener(l)
 
     var strokeEnabled: Boolean
         get() = sp.getBoolean("stroke_enabled", true)

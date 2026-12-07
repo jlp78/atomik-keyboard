@@ -45,6 +45,32 @@ class LayoutTest {
     }
 
     @Test
+    fun compactLayoutKeepsLetterPositions() {
+        for ((c, k) in layout.letterKeys) {
+            val compact = Layouts.COMPACT_LETTERS.letterKeys.getValue(c)
+            assertEquals("x of $c", k.x, compact.x, 1e-6f)
+            assertEquals("y of $c", k.y, compact.y, 1e-6f)
+        }
+    }
+
+    private fun texts(l: io.github.atomik.keyboard.layout.KeyboardLayout) =
+        l.keys.flatMap { listOfNotNull(it.action, it.altAction) }
+            .filterIsInstance<KeyAction.Text>().map { it.text }.toSet()
+
+    @Test
+    fun compactLayersCoverEverySymbolOfTheFullLayout() {
+        val missing = texts(layout) - texts(Layouts.COMPACT_LETTERS) - texts(Layouts.COMPACT_SYMBOLS)
+        assertTrue("missing $missing", missing.isEmpty())
+        assertTrue(texts(Layouts.COMPACT_SYMBOLS).containsAll(('0'..'9').map { it.toString() }))
+    }
+
+    @Test
+    fun compactIsNarrower() {
+        assertTrue(Layouts.COMPACT_LETTERS.width < layout.width * 0.75f)
+        assertEquals(Layouts.COMPACT_LETTERS.width, Layouts.COMPACT_SYMBOLS.width, 1e-6f)
+    }
+
+    @Test
     fun splitKeysUseDiagonal() {
         val plusMinus = layout.keys.single { it.label == "+" }
         assertFalse(layout.isSecondHalf(plusMinus, P(plusMinus.x - 0.2f, plusMinus.y - 0.2f)))
