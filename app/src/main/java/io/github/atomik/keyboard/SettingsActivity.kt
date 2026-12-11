@@ -56,8 +56,8 @@ class SettingsActivity : Activity() {
 
         col.addView(TextView(this).apply { setText(R.string.pref_height); setPadding(0, pad, 0, 0) })
         col.addView(SeekBar(this).apply {
-            max = 60
-            progress = ((prefs.heightScale - 0.6f) * 100).toInt().coerceIn(0, 60)
+            max = 40
+            progress = ((prefs.heightScale - 0.6f) * 100).toInt().coerceIn(0, 40)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
                     if (fromUser) prefs.heightScale = 0.6f + p / 100f

@@ -69,7 +69,8 @@ class HexKeyboardView(context: Context) : View(context) {
             if (field != v) { field = v; invalidate() }
         }
 
-    var heightScale = 0.9f
+    /** Fraction of the full width the keyboard may use; keys always keep their hexagonal shape. */
+    var heightScale = 1f
         set(v) {
             if (field != v) { field = v; requestLayout() }
         }
@@ -77,8 +78,10 @@ class HexKeyboardView(context: Context) : View(context) {
     var haptics = true
     var showTrail = true
 
-    private var sx = 1f
-    private var sy = 1f
+    /** Pixels per layout unit, the same on both axes so hexagons stay regular. */
+    private var scale = 1f
+    private var ox = 0f
+    private var oy = 0f
     private val keyPaths = HashMap<Int, Path>()
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -134,8 +137,9 @@ class HexKeyboardView(context: Context) : View(context) {
 
     private fun rebuildPaths() {
         if (width == 0 || height == 0) return
-        sx = width / layout.width
-        sy = height / layout.height
+        scale = min(width / layout.width, height / layout.height)
+        ox = (width - layout.width * scale) / 2
+        oy = (height - layout.height * scale) / 2
         keyPaths.clear()
         val inset = 0.95f
         for (k in layout.keys) {
@@ -149,13 +153,13 @@ class HexKeyboardView(context: Context) : View(context) {
             path.close()
             keyPaths[k.id] = path
         }
-        outline.strokeWidth = sx * 0.02f
-        trailPaint.strokeWidth = sx * 0.12f
+        outline.strokeWidth = scale * 0.02f
+        trailPaint.strokeWidth = scale * 0.12f
     }
 
-    private fun px(ux: Float) = (ux - layout.minX) * sx
-    private fun py(uy: Float) = (uy - layout.minY) * sy
-    private fun toUnits(x: Float, y: Float) = P(x / sx + layout.minX, y / sy + layout.minY)
+    private fun px(ux: Float) = ox + (ux - layout.minX) * scale
+    private fun py(uy: Float) = oy + (uy - layout.minY) * scale
+    private fun toUnits(x: Float, y: Float) = P((x - ox) / scale + layout.minX, (y - oy) / scale + layout.minY)
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(BACKGROUND)
@@ -194,23 +198,23 @@ class HexKeyboardView(context: Context) : View(context) {
         if (k.isSplit) {
             val r = KeyboardLayout.HEX_RADIUS * 0.95f
             text.typeface = Typeface.DEFAULT
-            text.textSize = sx * 0.3f
+            text.textSize = scale * 0.3f
             canvas.drawLine(
                 px(k.x + r * cos(Math.toRadians(-30.0)).toFloat()), py(k.y + r * sin(Math.toRadians(-30.0)).toFloat()),
                 px(k.x + r * cos(Math.toRadians(150.0)).toFloat()), py(k.y + r * sin(Math.toRadians(150.0)).toFloat()),
                 outline,
             )
-            canvas.drawText(k.label, cx - sx * 0.17f, cy - sy * 0.06f, text)
-            canvas.drawText(k.altLabel ?: "", cx + sx * 0.17f, cy + sy * 0.28f, text)
+            canvas.drawText(k.label, cx - scale * 0.17f, cy - scale * 0.06f, text)
+            canvas.drawText(k.altLabel ?: "", cx + scale * 0.17f, cy + scale * 0.28f, text)
             return
         }
         val label = if (k.kind == KeyKind.LETTER && shiftState == ShiftState.OFF) k.label.lowercase() else k.label
         if (label.isEmpty()) return
         text.typeface = if (k.kind == KeyKind.LETTER) letterTypeface else Typeface.DEFAULT
         text.textSize = when {
-            label.length > 2 -> sx * 0.26f
-            k.kind == KeyKind.LETTER || k.kind == KeyKind.DIGIT -> sx * 0.5f
-            else -> sx * 0.42f
+            label.length > 2 -> scale * 0.26f
+            k.kind == KeyKind.LETTER || k.kind == KeyKind.DIGIT -> scale * 0.5f
+            else -> scale * 0.42f
         }
         canvas.drawText(label, cx, cy - (text.descent() + text.ascent()) / 2, text)
     }

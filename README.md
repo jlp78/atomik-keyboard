@@ -32,6 +32,11 @@ ATOMIK places frequent letter pairs next to each other, so common words like
 
 ## Typing
 
+Keys are always drawn as regular hexagons. When the keyboard would be too tall
+(it is limited to half the screen), or when **Keyboard size** is turned down, it
+shrinks and is centered rather than being squashed to fill the width.
+
+
 - **Tap** keys one at a time, as in myKbd. Suggestions appear while you type.
 - **Stroke** a whole word: put your finger on its first letter and slide through
   the rest. The decoder treats the ends of the stroke, sharp turns and short

@@ -15,7 +15,7 @@
     <string name="pref_double_space">Double space types a period</string>
     <string name="pref_trail">Show stroke trail</string>
     <string name="pref_haptics">Vibrate on key press</string>
-    <string name="pref_height">Keyboard height</string>
+    <string name="pref_height">Keyboard size</string>
     <string name="clear_learned">Forget learned words</string>
     <string name="cleared">Learned words cleared</string>
     <string name="try_it">Try the keyboard here</string>

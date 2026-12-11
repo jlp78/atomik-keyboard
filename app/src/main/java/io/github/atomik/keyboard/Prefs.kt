@@ -42,8 +42,8 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("learn_words", true)
         set(v) = sp.edit().putBoolean("learn_words", v).apply()
 
-    /** Keyboard height as a fraction of its natural (width-derived) height. */
+    /** Keyboard size as a fraction of the largest size that fits the screen width. */
     var heightScale: Float
-        get() = sp.getFloat("height_scale", 0.9f)
+        get() = sp.getFloat("height_scale", 1f).coerceIn(0.6f, 1f)
         set(v) = sp.edit().putFloat("height_scale", v).apply()
 }
