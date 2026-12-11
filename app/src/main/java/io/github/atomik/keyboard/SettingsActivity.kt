@@ -47,6 +47,7 @@ class SettingsActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = pad })
 
         col.addView(switch(R.string.pref_stroke, prefs.strokeEnabled) { prefs.strokeEnabled = it })
+        col.addView(switch(R.string.pref_full_layout, prefs.fullLayoutOnWide) { prefs.fullLayoutOnWide = it })
         col.addView(switch(R.string.pref_suggestions, prefs.suggestions) { prefs.suggestions = it })
         col.addView(switch(R.string.pref_learn, prefs.learnWords) { prefs.learnWords = it })
         col.addView(switch(R.string.pref_double_space, prefs.doubleSpacePeriod) { prefs.doubleSpacePeriod = it })

@@ -2,7 +2,6 @@ package io.github.atomik.keyboard
 
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.text.InputType
@@ -52,7 +51,10 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
     private var decoder: StrokeDecoder? = null
     private var decoderDict: Dictionary? = null
     private var decoderLayout: KeyboardLayout? = null
-    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> applyViewPrefs() }
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        applyViewPrefs()
+        applyLayout()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -66,13 +68,16 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         super.onDestroy()
     }
 
-    /** Portrait uses the compact letters/symbols layers; landscape has room for the full myKbd layout. */
+    /**
+     * Wide screens (tablets, phones in landscape) get the full myKbd layout when the
+     * setting allows it; narrow screens use the compact letters/symbols layers.
+     */
     private fun applyLayout() {
         val kv = keyboardView ?: return
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        kv.measureLayout = if (landscape) Layouts.MYKBD_ATOMIK else Layouts.COMPACT_LETTERS
+        val wide = prefs.fullLayoutOnWide && resources.configuration.screenWidthDp >= WIDE_SCREEN_DP
+        kv.measureLayout = if (wide) Layouts.MYKBD_ATOMIK else Layouts.COMPACT_LETTERS
         kv.layout = when {
-            landscape -> Layouts.MYKBD_ATOMIK
+            wide -> Layouts.MYKBD_ATOMIK
             symbols -> Layouts.COMPACT_SYMBOLS
             else -> Layouts.COMPACT_LETTERS
         }
@@ -461,6 +466,7 @@ class AtomikIme : InputMethodService(), HexKeyboardView.Listener {
         }
 
     companion object {
+        private const val WIDE_SCREEN_DP = 600
         private const val NO_SPACE_AFTER = "([{\"'¿¡/@#-_\n\t"
 
         private val PASSWORD_VARIATIONS = setOf(

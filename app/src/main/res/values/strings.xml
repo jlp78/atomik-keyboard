@@ -9,6 +9,7 @@
     <string name="enable_keyboard">1. Enable ATOMIK in system settings</string>
     <string name="choose_keyboard">2. Switch to the ATOMIK keyboard</string>
     <string name="pref_stroke">Decode strokes into words (✎ key)</string>
+    <string name="pref_full_layout">Full myKbd layout on wide screens (tablets, landscape)</string>
     <string name="pref_suggestions">Show suggestions while tapping</string>
     <string name="pref_learn">Learn the words I use</string>
     <string name="pref_double_space">Double space types a period</string>

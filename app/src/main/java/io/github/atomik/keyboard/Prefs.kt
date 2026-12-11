@@ -33,6 +33,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("double_space_period", true)
         set(v) = sp.edit().putBoolean("double_space_period", v).apply()
 
+    /** Use the full 13-column myKbd layout when the screen is at least 600dp wide. */
+    var fullLayoutOnWide: Boolean
+        get() = sp.getBoolean("full_layout_on_wide", true)
+        set(v) = sp.edit().putBoolean("full_layout_on_wide", v).apply()
+
     var learnWords: Boolean
         get() = sp.getBoolean("learn_words", true)
         set(v) = sp.edit().putBoolean("learn_words", v).apply()

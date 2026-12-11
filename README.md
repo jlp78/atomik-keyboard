@@ -13,7 +13,8 @@ caps ✎   ⟳   ⇧   R   U   W   Z   "  ;:  &%  <>
   ▾  ⌨   ←   →   ↑   ↓   `   @   #   ^   |   _   ⚙
 ```
 
-That full layout is used in landscape. In portrait, 13 columns make the keys too
+That full layout is used on screens at least 600dp wide (tablets, and phones in
+landscape); a setting turns this off. On narrower screens 13 columns make the keys too
 small, so a compact layout keeps every letter in the same place but moves the
 number pad and less common symbols to a `123` layer (9.5 keys wide):
 
